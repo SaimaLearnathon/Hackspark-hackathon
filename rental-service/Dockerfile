@@ -13,7 +13,10 @@ RUN apt-get update \
 
 ENV SERVICE_NAME=rental-service PORT=8002
 COPY --from=builder /install /usr/local
-COPY main.py .
+COPY main.py central_api.py config.py ./
+COPY routers ./routers
+COPY services ./services
+COPY utils ./utils
 EXPOSE 8002
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]
