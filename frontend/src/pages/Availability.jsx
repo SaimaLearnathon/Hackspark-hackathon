@@ -23,8 +23,8 @@ function Availability({ user, onLogout }) {
       return;
     }
 
-    if (new Date(dateFrom) >= new Date(dateTo)) {
-      setError('End date must be after start date');
+    if (new Date(dateFrom) > new Date(dateTo)) {
+      setError('End date must not be before start date');
       return;
     }
 
@@ -33,18 +33,7 @@ function Availability({ user, onLogout }) {
       const response = await api.getProductAvailability(productId, dateFrom, dateTo);
       setAvailability(response.data);
     } catch (err) {
-      console.error('Availability error:', err);
-      // Show demo data on error
-      setAvailability({
-        productId: parseInt(productId),
-        from: dateFrom,
-        to: dateTo,
-        available: Math.random() > 0.5,
-        busyPeriods: [],
-        freeWindows: [{ start: dateFrom, end: dateTo }],
-      });
-      const errorMsg = err.response?.data?.detail || 'Showing demo data (API unavailable)';
-      setError(errorMsg);
+      setError(err.response?.data?.detail || 'Could not check availability');
     } finally {
       setLoading(false);
     }
@@ -72,6 +61,7 @@ function Availability({ user, onLogout }) {
           <button onClick={() => navigate('/chat')} className="nav-btn">Chat Assistant</button>
           <button onClick={() => navigate('/profile')} className="nav-btn">My Profile</button>
           <button onClick={() => navigate('/categories')} className="nav-btn">Category Trends</button>
+          <button onClick={() => navigate('/trending')} className="nav-btn">Trending Now</button>
         </nav>
         <button onClick={handleLogout} className="logout-btn">Logout</button>
       </div>

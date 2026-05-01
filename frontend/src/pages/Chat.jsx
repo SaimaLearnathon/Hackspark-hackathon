@@ -79,33 +79,17 @@ function Chat({ user, onLogout }) {
         { role: 'user', content: userMsg, timestamp: new Date().toISOString() },
       ]);
 
-      // Try to send to API
-      try {
-        const response = await api.sendMessage(currentSessionId, userMsg);
-        // Add assistant response
-        if (response.data.reply) {
-          setMessages((prev) => [
-            ...prev,
-            { role: 'assistant', content: response.data.reply, timestamp: new Date().toISOString() },
-          ]);
-        }
-      } catch (apiErr) {
-        console.error('API error:', apiErr);
-        // Add demo response
+      const response = await api.sendMessage(currentSessionId, userMsg);
+      if (response.data.reply) {
         setMessages((prev) => [
           ...prev,
-          { 
-            role: 'assistant', 
-            content: 'Demo response - Chat API not available. Try: "What categories are available?"', 
-            timestamp: new Date().toISOString() 
-          },
+          { role: 'assistant', content: response.data.reply, timestamp: new Date().toISOString() },
         ]);
       }
 
-      // Refresh sessions
       fetchSessions();
     } catch (err) {
-      console.error('Error sending message:', err);
+      setError(err.response?.data?.detail || 'Could not send message');
     } finally {
       setLoading(false);
     }
@@ -150,6 +134,7 @@ function Chat({ user, onLogout }) {
           <button onClick={() => navigate('/chat')} className="nav-btn active">Chat Assistant</button>
           <button onClick={() => navigate('/profile')} className="nav-btn">My Profile</button>
           <button onClick={() => navigate('/categories')} className="nav-btn">Category Trends</button>
+          <button onClick={() => navigate('/trending')} className="nav-btn">Trending Now</button>
         </nav>
         <button onClick={handleLogout} className="logout-btn">Logout</button>
       </div>

@@ -29,17 +29,10 @@ function Products({ user, onLogout }) {
       setTotal(response.data.total || 0);
       setTotalPages(response.data.totalPages || 1);
     } catch (err) {
-      console.error('Fetch error:', err);
-      // Set dummy data if API fails
-      setProducts([
-        { id: 1, name: 'Premium Kit #1', category: 'ELECTRONICS', pricePerDay: 24.99, ownerId: 5021 },
-        { id: 2, name: 'Standard Bundle #2', category: 'FURNITURE', pricePerDay: 15.50, ownerId: 23706 },
-        { id: 3, name: 'Portable Tool #3', category: 'TOOLS', pricePerDay: 8.99, ownerId: 34683 },
-      ]);
-      setTotal(3);
+      setProducts([]);
+      setTotal(0);
       setTotalPages(1);
-      const errorMsg = err.response?.data?.detail || err.message || 'Could not fetch products - showing sample data';
-      setError(errorMsg);
+      setError(err.response?.data?.detail?.error || err.response?.data?.detail || err.message || 'Could not fetch products');
     } finally {
       setLoading(false);
     }
@@ -68,6 +61,7 @@ function Products({ user, onLogout }) {
           <button onClick={() => navigate('/chat')} className="nav-btn">Chat Assistant</button>
           <button onClick={() => navigate('/profile')} className="nav-btn">My Profile</button>
           <button onClick={() => navigate('/categories')} className="nav-btn">Category Trends</button>
+          <button onClick={() => navigate('/trending')} className="nav-btn">Trending Now</button>
         </nav>
         <button onClick={handleLogout} className="logout-btn">Logout</button>
       </div>
@@ -117,7 +111,7 @@ function Products({ user, onLogout }) {
                       <span className="category-badge">{product.category}</span>
                     </div>
                     <div className="product-details">
-                      <p><strong>Price per Day:</strong> ${product.pricePerDay?.toFixed(2)}</p>
+                      <p><strong>Price per Day:</strong> ${Number(product.pricePerDay || 0).toFixed(2)}</p>
                       <p><strong>Owner ID:</strong> {product.ownerId}</p>
                     </div>
                     <button

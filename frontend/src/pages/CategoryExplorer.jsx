@@ -4,13 +4,7 @@ import { api } from '../api';
 import './CategoryExplorer.css';
 
 function CategoryExplorer({ user, onLogout }) {
-  const [categoryStats, setCategoryStats] = useState([
-    { category: 'ELECTRONICS', rentalCount: 45, score: 380 },
-    { category: 'OUTDOOR', rentalCount: 28, score: 220 },
-    { category: 'TOOLS', rentalCount: 22, score: 180 },
-    { category: 'SPORTS', rentalCount: 18, score: 140 },
-    { category: 'FURNITURE', rentalCount: 15, score: 100 },
-  ]);
+  const [categoryStats, setCategoryStats] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,8 +46,8 @@ function CategoryExplorer({ user, onLogout }) {
         setCategoryStats(stats);
       }
     } catch (err) {
-      console.error('Failed to fetch category stats:', err);
-      // Keep default dummy data
+      setCategoryStats([]);
+      setError(err.response?.data?.detail || 'Could not load category trends');
     } finally {
       setLoading(false);
     }
@@ -85,6 +79,7 @@ function CategoryExplorer({ user, onLogout }) {
           <button onClick={() => navigate('/chat')} className="nav-btn">Chat Assistant</button>
           <button onClick={() => navigate('/profile')} className="nav-btn">My Profile</button>
           <button onClick={() => navigate('/categories')} className="nav-btn active">Category Trends</button>
+          <button onClick={() => navigate('/trending')} className="nav-btn">Trending Now</button>
         </nav>
         <button onClick={handleLogout} className="logout-btn">Logout</button>
       </div>

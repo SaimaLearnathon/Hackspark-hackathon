@@ -29,23 +29,12 @@ function UserProfile({ user, onLogout }) {
       try {
         const categoriesResponse = await api.getUserTopCategories(user.id, 5);
         setTopCategories(categoriesResponse.data.topCategories || []);
-      } catch (err) {
-        console.error('Categories error:', err);
-        // Set demo data if categories fail
-        setTopCategories([
-          { category: 'ELECTRONICS', rentalCount: 5 },
-          { category: 'OUTDOOR', rentalCount: 3 },
-        ]);
+      } catch {
+        setTopCategories([]);
       }
     } catch (err) {
-      console.error('Discount error:', err);
-      // Set demo discount data
-      setDiscount({
-        userId: user.id,
-        securityScore: 75,
-        discountPercent: 15
-      });
-      setError('Showing demo data - API temporarily unavailable');
+      setDiscount(null);
+      setError(err.response?.data?.detail || 'Could not load discount data for this user');
     } finally {
       setLoading(false);
     }
@@ -77,6 +66,7 @@ function UserProfile({ user, onLogout }) {
           <button onClick={() => navigate('/chat')} className="nav-btn">Chat Assistant</button>
           <button onClick={() => navigate('/profile')} className="nav-btn active">My Profile</button>
           <button onClick={() => navigate('/categories')} className="nav-btn">Category Trends</button>
+          <button onClick={() => navigate('/trending')} className="nav-btn">Trending Now</button>
         </nav>
         <button onClick={handleLogout} className="logout-btn">Logout</button>
       </div>
