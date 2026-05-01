@@ -123,25 +123,3 @@ function Register({ onRegisterSuccess }) {
 }
 
 export default Register;
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button type="submit" className="submit-btn" disabled={loading}>
-            {loading ? 'Creating account...' : 'Register'}
-          </button>
-        </form>
-
-        <div className="auth-toggle">
-          <span>Already have an account? </span>
-          <button type="button" onClick={onTogglePage} className="toggle-btn">
-            Login here
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default Register;

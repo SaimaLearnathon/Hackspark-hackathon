@@ -61,7 +61,7 @@ function App() {
     setUser(null);
   };
 
-  if (!token) {
+
     return (
       <Router>
         <div className="app">
@@ -80,23 +80,23 @@ function App() {
         </div>
       </Router>
     );
-  }
+  
 
-  return (
-    <Router>
-      <div className="app">
-        <Routes>
-          <Route path="/dashboard" element={<Dashboard user={user} onLogout={handleLogout} />} />
-          <Route path="/products" element={<Products user={user} onLogout={handleLogout} />} />
-          <Route path="/availability" element={<Availability user={user} onLogout={handleLogout} />} />
-          <Route path="/chat" element={<Chat user={user} onLogout={handleLogout} />} />
-          <Route path="/profile" element={<UserProfile user={user} onLogout={handleLogout} />} />
-          <Route path="/categories" element={<CategoryExplorer user={user} onLogout={handleLogout} />} />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </div>
-    </Router>
-  );
+  // return (
+  //   <Router>
+  //     <div className="app">
+  //       <Routes>
+  //         <Route path="/dashboard" element={<Dashboard user={user} onLogout={handleLogout} />} />
+  //         <Route path="/products" element={<Products user={user} onLogout={handleLogout} />} />
+  //         <Route path="/availability" element={<Availability user={user} onLogout={handleLogout} />} />
+  //         <Route path="/chat" element={<Chat user={user} onLogout={handleLogout} />} />
+  //         <Route path="/profile" element={<UserProfile user={user} onLogout={handleLogout} />} />
+  //         <Route path="/categories" element={<CategoryExplorer user={user} onLogout={handleLogout} />} />
+  //         <Route path="/" element={<Navigate to="/dashboard" replace />} />
+  //       </Routes>
+  //     </div>
+  //   </Router>
+  // );
 }
 
 export default App;
