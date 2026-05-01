@@ -1,12 +1,39 @@
-FROM alpine:3.20 AS builder
+# Builder stage
+FROM node:20-alpine AS builder
 
 WORKDIR /app
-COPY index.html .
 
-FROM nginx:1.27-alpine AS runtime
+# Copy package files
+COPY package*.json ./
 
-COPY --from=builder /app/index.html /usr/share/nginx/html/index.html
-RUN sed -i 's/listen       80;/listen       3000;/' /etc/nginx/conf.d/default.conf
+# Install dependencies
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Build the app
+RUN npm run build
+
+# Runtime stage
+FROM nginx:1.27-alpine
+
+WORKDIR /app
+
+# Copy built app from builder
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Create nginx config with proper SPA routing
+RUN rm /etc/nginx/conf.d/default.conf && \
+    echo 'server {' > /etc/nginx/conf.d/default.conf && \
+    echo '  listen 3000;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  server_name _;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  root /usr/share/nginx/html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  index index.html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  location / {' >> /etc/nginx/conf.d/default.conf && \
+    echo '    try_files $uri $uri/ /index.html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  }' >> /etc/nginx/conf.d/default.conf && \
+    echo '}' >> /etc/nginx/conf.d/default.conf
 
 EXPOSE 3000
 

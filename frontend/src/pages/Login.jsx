@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './Auth.css';
 
-function Login({ onLoginSuccess, onTogglePage }) {
+function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,6 +25,7 @@ function Login({ onLoginSuccess, onTogglePage }) {
 
       if (response.data && response.data.token) {
         onLoginSuccess(response.data);
+        navigate('/dashboard');
       }
     } catch (err) {
       const errorMessage = err.response?.data?.detail || 'Login failed. Please try again.';
@@ -72,7 +75,11 @@ function Login({ onLoginSuccess, onTogglePage }) {
 
         <div className="auth-toggle">
           <span>Don't have an account? </span>
-          <button type="button" onClick={onTogglePage} className="toggle-btn">
+          <button 
+            type="button" 
+            onClick={() => navigate('/register')} 
+            className="toggle-btn"
+          >
             Register here
           </button>
         </div>
@@ -80,5 +87,7 @@ function Login({ onLoginSuccess, onTogglePage }) {
     </div>
   );
 }
+
+export default Login;
 
 export default Login;
