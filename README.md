@@ -6,6 +6,7 @@
 ---
 
 ## Table of Contents
+##
 
 1. [The Story](#the-story)
 2. [Quick Start](#quick-start)
