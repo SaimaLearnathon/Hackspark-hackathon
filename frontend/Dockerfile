@@ -6,8 +6,8 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install
+# Install dependencies exactly from lockfile
+RUN npm ci
 
 # Copy source code
 COPY . .

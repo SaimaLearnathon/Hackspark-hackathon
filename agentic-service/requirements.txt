@@ -1,4 +1,5 @@
 fastapi
+grpcio
 httpx
 pymongo
 uvicorn

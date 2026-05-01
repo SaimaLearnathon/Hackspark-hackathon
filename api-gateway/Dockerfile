@@ -1,13 +1,11 @@
-FROM python:3.12-slim AS builder
+FROM python:3.12-alpine AS builder
 
 RUN pip install --no-cache-dir --prefix=/install fastapi httpx uvicorn
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12-alpine AS runtime
 
 WORKDIR /app
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends wget \
-  && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache wget
 
 ENV SERVICE_NAME=api-gateway PORT=8000
 COPY --from=builder /install /usr/local

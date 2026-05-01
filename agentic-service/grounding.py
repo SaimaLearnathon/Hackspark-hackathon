@@ -4,6 +4,7 @@ from datetime import date
 import httpx
 
 from config import ANALYTICS_SERVICE_URL, CENTRAL_API_TOKEN, CENTRAL_API_URL, RENTAL_SERVICE_URL, USER_SERVICE_URL
+from grpc_client import get_recommendations_grpc
 
 
 RENTPI_KEYWORDS = [
@@ -118,11 +119,14 @@ async def peak_context(message: str):
 
 async def recommendations_context(message: str):
     target_date = first_date(message, default=date.today().isoformat())
-    data = await get_json(
-        ANALYTICS_SERVICE_URL,
-        "/analytics/recommendations",
-        {"date": target_date, "limit": 5},
-    )
+    try:
+        data = await get_recommendations_grpc(target_date, 5)
+    except Exception:
+        data = await get_json(
+            ANALYTICS_SERVICE_URL,
+            "/analytics/recommendations",
+            {"date": target_date, "limit": 5},
+        )
     return f"Seasonal recommendations result: {data}"
 
 

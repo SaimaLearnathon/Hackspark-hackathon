@@ -1,3 +1,4 @@
+import asyncio
 import heapq
 import os
 from collections import Counter
@@ -8,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Query
 from central_api import fetch_from_central_api
 from config import SERVICE_NAME
 from dates import api_date, dates_for_month, dates_for_months, month_range, parse_date, seasonal_window
+from grpc_server import serve_grpc
 
 app = FastAPI()
 _daily_counts_cache = {}
@@ -24,6 +26,11 @@ def status():
 def log_routes():
     routes = sorted(route.path for route in app.routes if hasattr(route, "path"))
     print(f"Loaded analytics routes: {routes}")
+
+
+@app.on_event("startup")
+async def startup_grpc():
+    asyncio.create_task(serve_grpc(recommendations_data))
 
 
 @app.get("/analytics/peak-window")
@@ -108,6 +115,10 @@ async def recommendations(
     date: str = Query(),
     limit: int = Query(default=10),
 ):
+    return await recommendations_data(date, limit)
+
+
+async def recommendations_data(date: str, limit: int = 10):
     requested_date = parse_date(date, "date")
     if limit < 1 or limit > 50:
         raise HTTPException(status_code=400, detail="limit must be a positive integer, max 50")

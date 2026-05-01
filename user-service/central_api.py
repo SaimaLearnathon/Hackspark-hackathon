@@ -1,10 +1,13 @@
 import asyncio
+import logging
 import random
 
 import httpx
 from fastapi import HTTPException, status as http_status
 
 from config import CENTRAL_API_TOKEN, CENTRAL_API_URL
+
+logger = logging.getLogger("user-service.central_api")
 
 
 async def get_central_user(user_id: int):
@@ -22,7 +25,14 @@ async def get_central_user(user_id: int):
             for attempt in range(4):
                 response = await client.get(url, headers=headers)
                 if response.status_code == http_status.HTTP_429_TOO_MANY_REQUESTS and attempt < 3:
-                    await asyncio.sleep(retry_delay(response, attempt))
+                    delay = retry_delay(response, attempt)
+                    logger.warning(
+                        "Central API rate limited path=/api/data/users/%s attempt=%s delay=%.2fs",
+                        user_id,
+                        attempt + 1,
+                        delay,
+                    )
+                    await asyncio.sleep(delay)
                     continue
                 break
     except httpx.HTTPError:

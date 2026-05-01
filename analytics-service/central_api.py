@@ -1,10 +1,13 @@
 import asyncio
+import logging
 import random
 
 import httpx
 from fastapi import HTTPException
 
 from config import CENTRAL_API_TOKEN, CENTRAL_API_URL
+
+logger = logging.getLogger("analytics-service.central_api")
 
 
 async def fetch_from_central_api(path: str, params: dict | None = None):
@@ -25,7 +28,14 @@ async def fetch_from_central_api(path: str, params: dict | None = None):
                 detail = central_error_detail(exc.response)
 
                 if status_code == 429 and attempt < 3:
-                    await asyncio.sleep(retry_delay(exc.response, attempt))
+                    delay = retry_delay(exc.response, attempt)
+                    logger.warning(
+                        "Central API rate limited path=%s attempt=%s delay=%.2fs",
+                        path,
+                        attempt + 1,
+                        delay,
+                    )
+                    await asyncio.sleep(delay)
                     continue
                 if status_code == 404:
                     raise HTTPException(status_code=404, detail="Resource not found in Central API")
