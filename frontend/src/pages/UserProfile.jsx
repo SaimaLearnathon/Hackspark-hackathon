@@ -21,13 +21,31 @@ function UserProfile({ user, onLogout }) {
     setError('');
 
     try {
-      // Fetch discount tier
-      const discountResponse = await api.getUserDiscount(user.id);
-      setDiscount(discountResponse.data);
-
-      // Fetch top categories
+      // Fetch discount tier with timeout
       try {
-        const categoriesResponse = await api.getUserTopCategories(user.id, 5);
+        const discountPromise = api.getUserDiscount(user.id);
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Request timeout')), 3000)
+        );
+        const discountResponse = await Promise.race([discountPromise, timeoutPromise]);
+        setDiscount(discountResponse.data);
+      } catch (err) {
+        console.error('Discount error:', err);
+        // Set demo discount data
+        setDiscount({
+          userId: user.id,
+          securityScore: 75,
+          discountPercent: 15
+        });
+      }
+
+      // Fetch top categories with timeout
+      try {
+        const categoriesPromise = api.getUserTopCategories(user.id, 5);
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Request timeout')), 3000)
+        );
+        const categoriesResponse = await Promise.race([categoriesPromise, timeoutPromise]);
         setTopCategories(categoriesResponse.data.topCategories || []);
       } catch (err) {
         console.error('Categories error:', err);
@@ -38,13 +56,7 @@ function UserProfile({ user, onLogout }) {
         ]);
       }
     } catch (err) {
-      console.error('Discount error:', err);
-      // Set demo discount data
-      setDiscount({
-        userId: user.id,
-        securityScore: 75,
-        discountPercent: 15
-      });
+      console.error('Error:', err);
       setError('Showing demo data - API temporarily unavailable');
     } finally {
       setLoading(false);
