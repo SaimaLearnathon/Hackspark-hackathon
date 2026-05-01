@@ -51,13 +51,8 @@ function UserProfile({ user, onLogout }) {
         setTopCategories([]);
       }
     } catch (err) {
-<<<<<<< HEAD
       setDiscount(null);
       setError(err.response?.data?.detail || 'Could not load discount data for this user');
-=======
-      console.error('Error:', err);
-      setError('Showing demo data - API temporarily unavailable');
->>>>>>> 392359b45dfc15e1aee4e80acccb4a07be398e58
     } finally {
       setLoading(false);
     }
