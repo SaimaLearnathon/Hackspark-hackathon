@@ -1,10 +1,13 @@
 import os
+import asyncio
 import httpx
 from fastapi import FastAPI, Request, HTTPException
 
 app = FastAPI()
 
-CENTRAL_API_URL = "https://technocracy.brittoo.xyz"
+CENTRAL_API_URL = os.getenv("CENTRAL_API_URL", "https://technocracy.brittoo.xyz")
+CATEGORIES_CACHE = None
+CATEGORIES_LOCK = asyncio.Lock()
 
 @app.get("/status")
 def status_endpoint():
@@ -47,9 +50,41 @@ async def fetch_from_central_api(path: str, params: dict = None):
             print(f"RequestError for URL: {url}, Error: {repr(e)}")
             raise HTTPException(status_code=502, detail=f"Failed to connect to Central API: {type(e).__name__} - {repr(e)}")
 
+async def get_valid_categories():
+    global CATEGORIES_CACHE
+
+    if CATEGORIES_CACHE is not None:
+        return CATEGORIES_CACHE
+
+    async with CATEGORIES_LOCK:
+        if CATEGORIES_CACHE is not None:
+            return CATEGORIES_CACHE
+
+        response = await fetch_from_central_api("/api/data/categories")
+        categories = response.get("categories")
+
+        if not isinstance(categories, list):
+            raise HTTPException(status_code=502, detail="Central API returned invalid categories data")
+
+        CATEGORIES_CACHE = categories
+        return CATEGORIES_CACHE
+
 @app.get("/rentals/products")
 async def get_products(request: Request):
     params = dict(request.query_params)
+    category = params.get("category")
+
+    if category:
+        valid_categories = await get_valid_categories()
+        if category not in valid_categories:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": f"Invalid category '{category}'",
+                    "validCategories": valid_categories,
+                },
+            )
+
     return await fetch_from_central_api("/api/data/products", params)
 
 @app.get("/rentals/products/{product_id}")
