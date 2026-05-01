@@ -2,9 +2,19 @@ import os
 import asyncio
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 import httpx
 
 app = FastAPI()
+
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # For the hackathon, allow all
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 DOWNSTREAM_SERVICES = {
     "user-service": "USER_SERVICE_URL",
