@@ -1,11 +1,17 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS builder
+
+RUN pip install --no-cache-dir --prefix=/install bcrypt fastapi httpx psycopg[binary] PyJWT uvicorn
+
+FROM python:3.12-slim AS runtime
 
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends wget && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir bcrypt fastapi psycopg[binary] PyJWT uvicorn
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends wget \
+  && rm -rf /var/lib/apt/lists/*
 
 ENV SERVICE_NAME=user-service PORT=8001
-COPY main.py config.py database.py schemas.py security.py ./
+COPY --from=builder /install /usr/local
+COPY main.py central_api.py config.py database.py schemas.py security.py ./
 COPY routers ./routers
 EXPOSE 8001
 
