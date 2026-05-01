@@ -74,7 +74,7 @@ async def proxy_request(request: Request, base_url: str, prefix: str, path: str 
     }
 
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=180.0) as client:
             upstream = await client.request(
                 request.method,
                 target_url,

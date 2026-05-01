@@ -1,7 +1,12 @@
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://rentpi:localpassword@postgres:5432/rentpi_local"
+    "DATABASE_URL", "postgresql://rentpi:localpassword@localhost:5432/rentpi_local"
 )
 JWT_SECRET = os.getenv("JWT_SECRET", "change_this_to_something_long_and_random")
 JWT_ALGORITHM = "HS256"

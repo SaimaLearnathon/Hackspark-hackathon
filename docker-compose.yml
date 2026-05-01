@@ -153,6 +153,7 @@ services:
       GEMINI_API_KEY:        ${GEMINI_API_KEY:-}
       ANALYTICS_SERVICE_URL: http://analytics-service:8003
       RENTAL_SERVICE_URL:    http://rental-service:8002
+      USER_SERVICE_URL:      http://user-service:8001
     depends_on:
       mongodb:
         condition: service_healthy
