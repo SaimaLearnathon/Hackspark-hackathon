@@ -1,10 +1,15 @@
-import os
-
 from fastapi import FastAPI
+
+from database import init_db
+from routers.status import router as status_router
+from routers.users import router as users_router
 
 app = FastAPI()
 
+app.include_router(status_router)
+app.include_router(users_router)
 
-@app.get("/status")
-def status():
-    return {"service": os.getenv("SERVICE_NAME", "user-service"), "status": "OK"}
+
+@app.on_event("startup")
+def startup():
+    init_db()

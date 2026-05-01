@@ -1,7 +1,7 @@
 import os
 import asyncio
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 import httpx
 
 app = FastAPI()
@@ -43,3 +43,33 @@ async def status():
         "status": "OK",
         "downstream": dict(results),
     }
+
+
+@app.api_route("/users", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+@app.api_route("/users/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+async def proxy_users(request: Request, path: str = ""):
+    base_url = os.getenv("USER_SERVICE_URL", "http://user-service:8001").rstrip("/")
+    target_url = f"{base_url}/users"
+    if path:
+        target_url = f"{target_url}/{path}"
+
+    headers = {
+        key: value
+        for key, value in request.headers.items()
+        if key.lower() not in {"host", "content-length"}
+    }
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        upstream = await client.request(
+            request.method,
+            target_url,
+            params=request.query_params,
+            content=await request.body(),
+            headers=headers,
+        )
+
+    return Response(
+        content=upstream.content,
+        status_code=upstream.status_code,
+        media_type=upstream.headers.get("content-type"),
+    )
