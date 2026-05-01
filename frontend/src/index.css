@@ -1,0 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111;
+  --surface2: #1a1a1a;
+  --border: #222;
+  --border2: #2a2a2a;
+  --text: #f0ede8;
+  --muted: #666;
+  --accent: #e8e0d0;
+  --gold: #c9a96e;
+  --gold2: #a07c44;
+  --err: #e05a5a;
+  --suc: #5aaa7a;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "DM Mono", monospace;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
