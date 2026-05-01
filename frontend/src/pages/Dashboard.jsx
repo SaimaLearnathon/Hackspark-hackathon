@@ -41,9 +41,10 @@ function Dashboard({ user, onLogout }) {
         </button>
       </div>
 
-      <div className="main-content">
-        <div className="dashboard-header">
+      <div className="content">
+        <div className="page-header">
           <h2>Welcome, {user?.name || 'User'}!</h2>
+          <p>Your rental hub - Browse, check availability, and chat with us</p>
         </div>
 
         <div className="dashboard-card">
